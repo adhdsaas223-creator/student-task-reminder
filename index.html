@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מזכיר עבודות</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14; --surface: #161922; --card: #1e2330; --border: #2a3040;
+    --accent: #f0a500; --accent2: #e05555; --green: #3ecf8e;
+    --text: #e8eaf0; --muted: #6b7280; --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--text);
+    min-height: 100vh; padding: 24px 16px;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(240,165,0,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 10% 80%, rgba(62,207,142,0.05) 0%, transparent 60%);
+  }
+  header { text-align: center; margin-bottom: 36px; }
+  .logo { font-size: 13px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  h1 { font-size: 36px; font-weight: 900; line-height: 1.1; margin-bottom: 10px; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 15px; font-weight: 300; }
+  .status-bar {
+    border-radius: 10px; padding: 11px 16px; display: flex; align-items: center;
+    gap: 12px; margin-bottom: 10px; font-size: 14px; border: 1px solid transparent;
+  }
+  .sb-green  { background: rgba(62,207,142,0.08);  border-color: rgba(62,207,142,0.2); }
+  .sb-yellow { background: rgba(240,165,0,0.08);   border-color: rgba(240,165,0,0.25); }
+  .sb-red    { background: rgba(224,85,85,0.08);   border-color: rgba(224,85,85,0.2); }
+  .sb-blue   { background: rgba(100,150,255,0.08); border-color: rgba(100,150,255,0.2); }
+  .sb-icon { font-size: 18px; flex-shrink: 0; }
+  .sb-btn {
+    margin-right: auto; border: none; padding: 6px 14px; border-radius: 8px;
+    font-family: 'Heebo', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer;
+    background: var(--green); color: #0d1a13; transition: opacity .2s; white-space: nowrap;
+  }
+  .sb-btn:hover { opacity: .85; }
+  .sb-btn.yellow { background: var(--accent); }
+  .form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 32px; }
+  .form-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 20px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  input, textarea {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 14px; color: var(--text); font-family: 'Heebo', sans-serif;
+    font-size: 15px; outline: none; transition: border-color .2s;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 70px; }
+  .freq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .freq-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 8px; color: var(--muted); font-family: 'Heebo', sans-serif;
+    font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: all .2s;
+  }
+  .freq-btn.active { background: rgba(240,165,0,0.12); border-color: var(--accent); color: var(--accent); }
+  .file-drop {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 22px 16px;
+    text-align: center; cursor: pointer; transition: all .2s; background: var(--surface); position: relative;
+  }
+  .file-drop:hover, .file-drop.drag-over { border-color: var(--accent); background: rgba(240,165,0,0.04); }
+  .file-drop input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; padding: 0; border: none; background: none;
+  }
+  .file-drop-label { font-size: 14px; color: var(--muted); pointer-events: none; line-height: 1.8; }
+  .file-drop-label strong { color: var(--accent); }
+  .pending-files { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .file-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 13px;
+    animation: slideIn .2s ease;
+  }
+  .file-item-icon { font-size: 18px; flex-shrink: 0; }
+  .file-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .file-item-size { color: var(--muted); font-size: 11px; flex-shrink: 0; }
+  .file-item-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 2px; transition: color .15s; }
+  .file-item-del:hover { color: var(--accent2); }
+  .add-btn {
+    grid-column: 1 / -1; margin-top: 6px; background: var(--accent); color: #1a1000;
+    border: none; border-radius: 10px; padding: 13px; font-family: 'Heebo', sans-serif;
+    font-size: 15px; font-weight: 800; cursor: pointer; transition: opacity .2s, transform .1s;
+  }
+  .add-btn:hover { opacity: .9; transform: translateY(-1px); }
+  .add-btn:active { transform: translateY(0); }
+  .section-title {
+    font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  #assignmentList { display: flex; flex-direction: column; gap: 12px; }
+  .assignment-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; display: flex; align-items: flex-start; gap: 16px;
+    animation: slideIn .3s ease; position: relative; overflow: hidden; transition: box-shadow .4s;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .assignment-card::before { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 4px; }
+  .assignment-card.urgent::before { background: var(--accent2); }
+  .assignment-card.soon::before   { background: var(--accent); }
+  .assignment-card.ok::before     { background: var(--green); }
+  .card-icon { font-size: 28px; flex-shrink: 0; line-height: 1; }
+  .card-body { flex: 1; min-width: 0; }
+  .card-title  { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .card-course { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 4px; }
+  .badge.deadline         { background: rgba(240,165,0,0.1);  color: var(--accent);  border: 1px solid rgba(240,165,0,0.2); }
+  .badge.days-left.urgent { background: rgba(224,85,85,0.1);  color: var(--accent2); border: 1px solid rgba(224,85,85,0.2); }
+  .badge.days-left.soon   { background: rgba(240,165,0,0.1);  color: var(--accent);  border: 1px solid rgba(240,165,0,0.2); }
+  .badge.days-left.ok     { background: rgba(62,207,142,0.1); color: var(--green);   border: 1px solid rgba(62,207,142,0.2); }
+  .badge.freq  { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+  .badge.files { background: rgba(240,165,0,0.07); color: var(--accent); border: 1px solid rgba(240,165,0,0.15); }
+  .card-files { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .file-chip {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 5px 11px; font-size: 12px; font-weight: 600; display: flex; align-items: center;
+    gap: 5px; cursor: pointer; color: var(--text); transition: all .2s; max-width: 190px;
+  }
+  .file-chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(240,165,0,0.05); }
+  .file-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; transition: all .2s;
+  }
+  .icon-btn.done:hover { border-color: var(--green); }
+  .icon-btn.del:hover  { border-color: var(--accent2); }
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; font-weight: 300; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--green); color: #0d1a13; padding: 12px 24px; border-radius: 100px;
+    font-weight: 700; font-size: 14px; font-family: 'Heebo', sans-serif;
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1); z-index: 999; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Study Reminder</div>
+  <h1>מזכיר ה<span>עבודות</span></h1>
+  <p class="subtitle">תזכורות רקע אמיתיות — גם כשהדפדפן סגור</p>
+</header>
+<div id="swBar" class="status-bar sb-blue" style="display:none">
+  <span class="sb-icon">⚙️</span>
+  <span id="swText"></span>
+</div>
+<div id="notifBar" class="status-bar sb-yellow">
+  <span class="sb-icon">🔔</span>
+  <span id="notifText">כדי לקבל תזכורות, אפשר התראות</span>
+  <button id="enableNotif" class="sb-btn yellow">אפשר התראות</button>
+</div>
+<div class="form-card">
+  <h2>➕ הוסף עבודה חדשה</h2>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>שם העבודה</label>
+      <input type="text" id="taskName" placeholder="למשל: עבודת סמינר בסוציולוגיה">
+    </div>
+    <div class="form-group">
+      <label>שם הקורס</label>
+      <input type="text" id="courseName" placeholder="למשל: מבוא לסוציולוגיה">
+    </div>
+    <div class="form-group">
+      <label>תאריך הגשה</label>
+      <input type="date" id="deadline">
+    </div>
+    <div class="form-group">
+      <label>שעת הגשה</label>
+      <input type="time" id="deadlineTime" value="23:59">
+    </div>
+    <div class="form-group full">
+      <label>תזכר אותי כל...</label>
+      <div class="freq-grid">
+        <button class="freq-btn" data-val="30">30 דקות</button>
+        <button class="freq-btn" data-val="60">שעה</button>
+        <button class="freq-btn" data-val="120">2 שעות</button>
+        <button class="freq-btn active" data-val="360">6 שעות</button>
+        <button class="freq-btn" data-val="720">12 שעות</button>
+        <button class="freq-btn" data-val="1440">יום</button>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>הערות (אופציונלי)</label>
+      <textarea id="notes" placeholder="נושא, מבנה, מקורות..."></textarea>
+    </div>
+    <div class="form-group full">
+      <label>קבצי העבודה (אופציונלי)</label>
+      <div class="file-drop" id="fileDrop">
+        <input type="file" id="fileInput" multiple
+          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.rar,.png,.jpg,.jpeg,.gif">
+        <div class="file-drop-label">
+          📎 גרור קבצים לכאן או <strong>לחץ לבחירה</strong><br>
+          <small style="font-size:11px;opacity:.7">PDF · Word · PowerPoint · Excel · תמונות · ZIP · עד 5MB לקובץ</small>
+        </div>
+      </div>
+      <div class="pending-files" id="pendingFileList"></div>
+    </div>
+    <button class="add-btn" onclick="addAssignment()">✅ הוסף לרשימה</button>
+  </div>
+</div>
+<div class="section-title">העבודות שלי</div>
+<div id="assignmentList"></div>
+<div class="toast" id="toast"></div>
+<script>
+var SW_SOURCE = `
+const CACHE = 'assignment-reminder-v1';
+self.addEventListener('install', e => { self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('message', e => {
+  if (!e.data) return;
+  if (e.data.type === 'SCHEDULE') self.__assignments = e.data.assignments || [];
+  if (e.data.type === 'NOTIFY_NOW') fireNotif(e.data.assignment);
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+      if (clients.length) { clients[0].focus(); clients[0].postMessage({ type: 'HIGHLIGHT', id: e.notification.tag }); }
+      else self.clients.openWindow('/');
+    })
+  );
+});
+self.addEventListener('push', e => {
+  if (!e.data) return;
+  try { e.waitUntil(fireNotif(e.data.json())); } catch(err) {}
+});
+function fireNotif(a) {
+  var days = Math.max(0, Math.ceil((new Date(a.deadline) - new Date()) / 86400000));
+  var pfx = days <= 1 ? 'דחוף! ' : days <= 3 ? 'קרוב! ' : '';
+  return self.registration.showNotification(pfx + a.name, {
+    body: 'קורס: ' + a.course + ' | נותרו ' + days + ' ימים',
+    tag: a.id, dir: 'rtl', lang: 'he', renotify: true,
+    requireInteraction: days <= 1, data: { id: a.id }
+  });
+}
+`;
+var assignments = JSON.parse(localStorage.getItem('assignments') || '[]');
+var selectedFreq = 360;
+var timerIds = {};
+var swReg = null;
+var pendingFiles = [];
+function initSW() {
+  if (!('serviceWorker' in navigator)) {
+    setSWBar('sb-yellow', 'הדפדפן לא תומך ב-Service Worker — תזכורות יפעלו רק בזמן שהאפליקציה פתוחה');
+    return;
+  }
+  var blob = new Blob([SW_SOURCE], { type: 'application/javascript' });
+  var blobURL = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(blobURL, { scope: './' })
+    .then(function(reg) {
+      swReg = reg;
+      setSWBar('sb-green', 'Service Worker פעיל ✅ — תקבל התראות גם כשהדפדפן סגור');
+      navigator.serviceWorker.addEventListener('message', function(ev) {
+        if (ev.data && ev.data.type === 'HIGHLIGHT') highlightCard(ev.data.id);
+      });
+      syncToSW(); restartAllTimers();
+    })
+    .catch(function() {
+      setSWBar('sb-yellow', 'הערה: הדפדפן חסם Service Worker מ-Blob. תזכורות עובדות כל עוד הטאב פתוח.');
+      restartAllTimers();
+    });
+}
+function setSWBar(cls, text) {
+  var bar = document.getElementById('swBar');
+  bar.className = 'status-bar ' + cls;
+  bar.style.display = 'flex';
+  document.getElementById('swText').textContent = text;
+}
+function syncToSW() {
+  if (!navigator.serviceWorker.controller) return;
+  navigator.serviceWorker.controller.postMessage({
+    type: 'SCHEDULE',
+    assignments: assignments.map(function(a) {
+      return { id: a.id, name: a.name, course: a.course, deadline: a.deadline, freqMinutes: a.freqMinutes };
+    })
+  });
+}
+function updateNotifBar() {
+  var bar = document.getElementById('notifBar');
+  var text = document.getElementById('notifText');
+  var btn = document.getElementById('enableNotif');
+  if (!('Notification' in window)) {
+    bar.className = 'status-bar sb-red'; text.textContent = 'הדפדפן לא תומך בהתראות'; btn.style.display = 'none'; return;
+  }
+  if (Notification.permission === 'granted') {
+    bar.className = 'status-bar sb-green'; text.textContent = 'התראות מופעלות'; btn.style.display = 'none';
+  } else if (Notification.permission === 'denied') {
+    bar.className = 'status-bar sb-red'; text.textContent = 'התראות חסומות — אפשר אותן בהגדרות הדפדפן'; btn.style.display = 'none';
+  }
+}
+document.getElementById('enableNotif').addEventListener('click', function() {
+  Notification.requestPermission().then(function(r) {
+    updateNotifBar();
+    if (r === 'granted') { showToast('התראות הופעלו!'); restartAllTimers(); syncToSW(); }
+  });
+});
+updateNotifBar();
+function sendNotification(a) {
+  if (Notification.permission !== 'granted') return;
+  var days = getDaysLeft(a.deadline);
+  var pfx = days <= 1 ? 'דחוף! ' : days <= 3 ? 'קרוב! ' : '';
+  var body = 'קורס: ' + a.course + ' | נותרו ' + days + ' ימים';
+  if (swReg) { swReg.showNotification(pfx + a.name, { body: body, tag: a.id, dir: 'rtl', lang: 'he', renotify: true, requireInteraction: days <= 1 }); }
+  else { new Notification(pfx + a.name, { body: body, tag: a.id }); }
+}
+function scheduleReminder(a) {
+  if (timerIds[a.id]) clearInterval(timerIds[a.id]);
+  var ms = a.freqMinutes * 60000;
+  timerIds[a.id] = setInterval(function() {
+    if (new Date() > new Date(a.deadline)) { clearInterval(timerIds[a.id]); return; }
+    sendNotification(a);
+  }, ms);
+}
+function restartAllTimers() {
+  assignments.forEach(function(a) { if (new Date() < new Date(a.deadline)) scheduleReminder(a); });
+}
+function highlightCard(id) {
+  var card = document.querySelector('[data-id="' + id + '"]');
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.style.boxShadow = '0 0 0 2px var(--accent)';
+  setTimeout(function() { card.style.boxShadow = ''; }, 2500);
+}
+var MAX_SIZE = 5 * 1024 * 1024;
+document.getElementById('fileInput').addEventListener('change', function() { handleFiles(this.files); this.value = ''; });
+document.getElementById('fileDrop').addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('drag-over'); });
+document.getElementById('fileDrop').addEventListener('dragleave', function() { this.classList.remove('drag-over'); });
+document.getElementById('fileDrop').addEventListener('drop', function(e) { e.preventDefault(); this.classList.remove('drag-over'); handleFiles(e.dataTransfer.files); });
+function handleFiles(files) {
+  Array.from(files).forEach(function(file) {
+    if (file.size > MAX_SIZE) { showToast(file.name + ' גדול מדי (מקס 5MB)', true); return; }
+    if (pendingFiles.some(function(f) { return f.name === file.name; })) return;
+    var reader = new FileReader();
+    reader.onload = function(e) { pendingFiles.push({ name: file.name, size: file.size, type: file.type, dataUrl: e.target.result }); renderPending(); };
+    reader.readAsDataURL(file);
+  });
+}
+function renderPending() {
+  document.getElementById('pendingFileList').innerHTML = pendingFiles.map(function(f, i) {
+    return '<div class="file-item"><span class="file-item-icon">' + fIcon(f.name) + '</span><span class="file-item-name">' + esc(f.name) + '</span><span class="file-item-size">' + fSize(f.size) + '</span><button class="file-item-del" onclick="rmPending(' + i + ')">&#x2715;</button></div>';
+  }).join('');
+}
+function rmPending(i) { pendingFiles.splice(i, 1); renderPending(); }
+function addAssignment() {
+  var name = document.getElementById('taskName').value.trim();
+  var course = document.getElementById('courseName').value.trim();
+  var deadline = document.getElementById('deadline').value;
+  var time = document.getElementById('deadlineTime').value;
+  var notes = document.getElementById('notes').value.trim();
+  if (!name || !course || !deadline) { showToast('מלא שם, קורס ותאריך', true); return; }
+  var a = {
+    id: Date.now().toString(), name: name, course: course, notes: notes,
+    deadline: (time ? deadline + 'T' + time : deadline + 'T23:59'),
+    freqMinutes: selectedFreq, addedAt: new Date().toISOString(),
+    files: pendingFiles.map(function(f) { return { name: f.name, size: f.size, type: f.type, dataUrl: f.dataUrl }; })
+  };
+  assignments.unshift(a);
+  save(); render(); scheduleReminder(a); sendNotification(a); syncToSW();
+  ['taskName','courseName','deadline','notes'].forEach(function(id) { document.getElementById(id).value = ''; });
+  pendingFiles = []; renderPending();
+  showToast('העבודה נוספה! תזכורות פעילות');
+}
+function deleteAssignment(id) {
+  if (timerIds[id]) clearInterval(timerIds[id]);
+  assignments = assignments.filter(function(a) { return a.id !== id; });
+  save(); render(); syncToSW(); showToast('העבודה נמחקה');
+}
+function markDone(id) {
+  if (timerIds[id]) clearInterval(timerIds[id]);
+  assignments = assignments.filter(function(a) { return a.id !== id; });
+  save(); render(); syncToSW(); showToast('כל הכבוד! הגשת בזמן!');
+}
+function downloadFile(aid, idx) {
+  var a = assignments.find(function(x) { return x.id === aid; });
+  if (!a || !a.files || !a.files[idx]) return;
+  var link = document.createElement('a');
+  link.href = a.files[idx].dataUrl; link.download = a.files[idx].name; link.click();
+}
+function save() { localStorage.setItem('assignments', JSON.stringify(assignments)); }
+function render() {
+  var list = document.getElementById('assignmentList');
+  if (!assignments.length) {
+    list.innerHTML = '<div class="empty-state"><div class="emoji">🎓</div><p>אין עבודות ברשימה.<br>הוסף את העבודה הראשונה שלך!</p></div>';
+    return;
+  }
+  var sorted = assignments.slice().sort(function(a, b) { return new Date(a.deadline) - new Date(b.deadline); });
+  list.innerHTML = sorted.map(function(a) {
+    var d = getDaysLeft(a.deadline);
+    var urg = d <= 2 ? 'urgent' : d <= 7 ? 'soon' : 'ok';
+    var dl = new Date(a.deadline);
+    var dlStr = dl.toLocaleDateString('he-IL', { day:'numeric', month:'long', year:'numeric' });
+    var dTxt = d === 0 ? 'היום!' : d === 1 ? 'מחר!' : d + ' ימים';
+    var filesChips = '';
+    if (a.files && a.files.length) {
+      filesChips = '<div class="card-files">' + a.files.map(function(f, i) {
+        return '<span class="file-chip" onclick="downloadFile(\'' + a.id + '\',' + i + ')" title="הורד קובץ">' + fIcon(f.name) + '<span class="file-chip-name">' + esc(f.name) + '</span></span>';
+      }).join('') + '</div>';
+    }
+    return '<div class="assignment-card ' + urg + '" data-id="' + a.id + '">' +
+      '<div class="card-icon">' + cEmoji(a.course) + '</div>' +
+      '<div class="card-body">' +
+        '<div class="card-title">' + esc(a.name) + '</div>' +
+        '<div class="card-course">' + esc(a.course) + (a.notes ? ' · ' + esc(a.notes.slice(0,40)) + (a.notes.length > 40 ? '...' : '') : '') + '</div>' +
+        '<div class="card-meta">' +
+          '<span class="badge deadline">📅 ' + dlStr + '</span>' +
+          '<span class="badge days-left ' + urg + '">⏳ ' + dTxt + '</span>' +
+          '<span class="badge freq">🔔 ' + fLabel(a.freqMinutes) + '</span>' +
+          (a.files && a.files.length ? '<span class="badge files">📎 ' + a.files.length + (a.files.length === 1 ? ' קובץ' : ' קבצים') + '</span>' : '') +
+        '</div>' + filesChips +
+      '</div>' +
+      '<div class="card-actions">' +
+        '<button class="icon-btn done" onclick="markDone(\'' + a.id + '\')" title="סמן כהוגש">✅</button>' +
+        '<button class="icon-btn del" onclick="deleteAssignment(\'' + a.id + '\')" title="מחק">🗑️</button>' +
+      '</div></div>';
+  }).join('');
+}
+function getDaysLeft(dl) { return Math.max(0, Math.ceil((new Date(dl) - new Date()) / 86400000)); }
+function fIcon(n) {
+  var e = n.split('.').pop().toLowerCase();
+  return ({pdf:'📄',doc:'📝',docx:'📝',ppt:'📊',pptx:'📊',xls:'📈',xlsx:'📈',txt:'📃',zip:'🗜️',rar:'🗜️',png:'🖼️',jpg:'🖼️',jpeg:'🖼️',gif:'🖼️'})[e] || '📎';
+}
+function fSize(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(1) + ' KB' : (b/1048576).toFixed(1) + ' MB'; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fLabel(m) { return m < 60 ? 'כל ' + m + ' דקות' : m === 60 ? 'כל שעה' : m < 1440 ? 'כל ' + (m/60) + ' שעות' : 'פעם ביום'; }
+function cEmoji(c) {
+  var map = [['מתמטיקה','📐'],['פיזיקה','⚛️'],['כימיה','🧪'],['ביולוגיה','🧬'],['היסטוריה','🏛️'],['ספרות','📖'],['אנגלית','🇬🇧'],['עברית','🔤'],['מחשב','💻'],['תכנות','💻'],['כלכלה','💹'],['פסיכולוגיה','🧠'],['סוציולוגיה','👥'],['גיאוגרפיה','🌍'],['אמנות','🎨'],['מוזיקה','🎵']];
+  for (var i = 0; i < map.length; i++) if (c.indexOf(map[i][0]) !== -1) return map[i][1];
+  return '📋';
+}
+function showToast(msg, isError) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError ? '#e05555' : 'var(--green)';
+  t.style.color = isError ? '#fff' : '#0d1a13';
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2800);
+}
+document.querySelectorAll('.freq-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.freq-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    selectedFreq = parseInt(btn.dataset.val);
+  });
+});
+document.getElementById('deadline').min = new Date().toISOString().split('T')[0];
+render();
+initSW();
+</script>
+</body>
+</html>
